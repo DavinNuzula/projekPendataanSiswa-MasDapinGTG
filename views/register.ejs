@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daftar Akun Siswa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+        <div class="mb-6">
+            <h1 class="text-xl font-bold text-slate-900">Daftar Akun Siswa</h1>
+            <p class="text-sm text-slate-500 mt-1">Buat akun untuk melaporkan kondisi dan mengajukan dukungan.</p>
+        </div>
+
+        <% if (error) { %>
+            <div class="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <form action="/register" method="POST" class="space-y-4">
+            <div>
+                <label for="nama" class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
+                <input
+                    type="text"
+                    id="nama"
+                    name="nama"
+                    required
+                    value="<%= formData.nama || '' %>"
+                    placeholder="Contoh: Davin Nuzula"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+            </div>
+
+            <div>
+                <label for="username" class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    required
+                    value="<%= formData.username || '' %>"
+                    placeholder="Contoh: siswa02"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+            </div>
+
+            <div>
+                <label for="kelas" class="block text-sm font-medium text-slate-700 mb-1">Kelas</label>
+                <input
+                    type="text"
+                    id="kelas"
+                    name="kelas"
+                    required
+                    value="<%= formData.kelas || '' %>"
+                    placeholder="Contoh: XI RPL C"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    required
+                    minlength="6"
+                    placeholder="Minimal 6 karakter"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+            </div>
+
+            <div>
+                <label for="konfirmasi_password" class="block text-sm font-medium text-slate-700 mb-1">Konfirmasi Password</label>
+                <input
+                    type="password"
+                    id="konfirmasi_password"
+                    name="konfirmasi_password"
+                    required
+                    minlength="6"
+                    placeholder="Ulangi password"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+            </div>
+
+            <button
+                type="submit"
+                class="w-full rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 text-sm transition cursor-pointer"
+            >
+                Daftar Akun
+            </button>
+        </form>
+
+        <p class="mt-5 text-center text-sm text-slate-600">
+            Sudah punya akun?
+            <a href="/login" class="font-medium text-blue-600 hover:text-blue-700 underline">Masuk di sini</a>
+        </p>
+    </div>
+</body>
+</html>

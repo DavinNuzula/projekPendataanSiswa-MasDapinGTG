@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal Siswa — Pendataan Kondisi dan Dukungan Siswa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+
+    <div class="min-h-screen flex flex-col md:flex-row">
+        <!-- Sidebar -->
+        <aside class="w-full md:w-64 bg-slate-900 text-slate-300 flex flex-col justify-between p-5 shrink-0">
+        <div class="space-y-6">
+            <div class="flex items-center gap-3 px-2">
+            <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">PK</div>
+            <div>
+                <p class="text-sm font-bold text-white leading-tight">Pendataan Siswa</p>
+                <p class="text-[11px] text-slate-400">Portal Siswa</p>
+            </div>
+            </div>
+
+            <nav class="space-y-1">
+            <a href="#ringkasan-status" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-medium">Status &amp; Pesan</a>
+            <a href="#form-kondisi" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 text-sm font-medium transition">Form Kondisi Siswa</a>
+            </nav>
+        </div>
+
+        <div class="pt-4 border-t border-slate-800">
+            <a href="/logout" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-rose-400 hover:bg-rose-500/10 text-sm font-medium transition">Logout</a>
+        </div>
+        </aside>
+
+        <!-- Konten Utama -->
+        <div class="flex-1 flex flex-col">
+        <header class="bg-white border-b border-slate-200/80 px-6 py-4 flex items-center justify-between">
+            <div>
+            <h1 class="text-base font-bold text-slate-900">Dashboard &amp; Formulir Siswa</h1>
+            <p class="text-xs text-slate-500">Data bersifat pribadi dan hanya diakses oleh petugas berwenang</p>
+            </div>
+            <div class="flex items-center gap-2.5 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
+            <div class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">
+                <%= user.nama.charAt(0).toUpperCase() %>
+            </div>
+            <span class="text-xs font-semibold text-slate-700">Halo, <%= user.nama %></span>
+            </div>
+        </header>
+
+        <main class="p-6 space-y-6 max-w-5xl w-full mx-auto">
+            <% if (success || error) { %>
+            <div id="floating-toast" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/30 backdrop-blur-[1px] transition-all duration-300">
+                <div class="max-w-md w-full p-6 rounded-2xl shadow-2xl border <%= error ? 'bg-rose-600 text-white border-rose-700' : 'bg-emerald-600 text-white border-emerald-700' %> space-y-4">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="space-y-1">
+                            <p class="text-xs font-bold uppercase tracking-wider text-white/80">
+                                <%= error ? 'Pemberitahuan Gagal' : 'Berhasil Disimpan' %>
+                            </p>
+                            <p class="text-sm font-semibold leading-relaxed">
+                                <%= error ? error : success %>
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onclick="tutupToast()"
+                            aria-label="Tutup notifikasi"
+                            class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white text-lg font-bold flex items-center justify-center shrink-0 cursor-pointer transition"
+                        >
+                            &times;
+                        </button>
+                    </div>
+                    <div class="flex justify-end">
+                        <button
+                            type="button"
+                            onclick="tutupToast()"
+                            class="px-4 py-1.5 rounded-xl bg-white text-xs font-bold <%= error ? 'text-rose-700' : 'text-emerald-700' %> hover:bg-white/90 cursor-pointer transition"
+                        >
+                            Oke
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                function tutupToast() {
+                    const toast = document.getElementById('floating-toast');
+                    if (!toast) return;
+                    toast.classList.add('opacity-0', 'scale-95');
+                    setTimeout(() => toast.remove(), 250);
+                }
+                setTimeout(tutupToast, 4500);
+            </script>
+            <% } %>
+
+            <!-- Ringkasan Status & Pesan (Tanpa catatan_internal) -->
+            <section id="ringkasan-status" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm">
+                <p class="text-xs text-slate-500">Status Pengajuan</p>
+                <p class="text-base font-bold text-indigo-700 mt-1">
+                    <%= pengajuan ? pengajuan.status.replace(/_/g, ' ') : 'Belum Mengisi Formulir' %>
+                </p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm">
+                <p class="text-xs text-slate-500">Terakhir Diperbarui</p>
+                <p class="text-base font-bold text-slate-900 mt-1">
+                    <%= pengajuan ? new Date(pengajuan.updated_at).toLocaleString('id-ID') : '-' %>
+                </p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-5 space-y-2">
+                <h2 class="text-sm font-bold text-slate-900">Pesan Tindak Lanjut Petugas</h2>
+                <p class="text-sm text-slate-700 bg-slate-50 border border-slate-200/70 rounded-xl p-4">
+                <%= (pengajuan && pengajuan.pesan_siswa) ? pengajuan.pesan_siswa : 'Belum ada pesan tindak lanjut dari petugas.' %>
+                </p>
+            </div>
+            </section>
+
+            <!-- Form Kondisi Siswa -->
+            <section id="form-kondisi" class="space-y-3">
+            <div>
+                <h2 class="text-base font-bold text-slate-900">Formulir Kondisi Siswa</h2>
+                <p class="text-xs text-slate-500">Isi dengan nyaman. Pada pertanyaan sensitif tersedia pilihan "Tidak ingin menjawab".</p>
+            </div>
+
+            <form action="/siswa/pengajuan" method="POST" enctype="multipart/form-data" class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-6">
+                <div>
+                <label for="alamat" class="block text-sm font-semibold text-slate-800 mb-1.5">Alamat Tempat Tinggal <span class="text-rose-500">*</span></label>
+                <input id="alamat" name="alamat" type="text" required
+                    value="<%= pengajuan ? pengajuan.alamat : '' %>"
+                    placeholder="Masukkan alamat tempat tinggal saat ini"
+                    class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition" />
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Status Tinggal -->
+                <div class="bg-slate-50/80 p-4 rounded-xl border border-slate-200/80 space-y-2.5">
+                    <p class="text-sm font-semibold text-slate-800">Status Tinggal <span class="text-rose-500">*</span></p>
+                    <% const opsiTinggal = [
+                    ['bersama_orang_tua', 'Bersama orang tua'],
+                    ['wali_keluarga', 'Wali keluarga'],
+                    ['kos', 'Kos'],
+                    ['lainnya', 'Lainnya'],
+                    ['tidak_ingin_menjawab', 'Tidak ingin menjawab']
+                    ]; %>
+                    <div class="space-y-2 text-sm text-slate-700">
+                    <% opsiTinggal.forEach(([val, label]) => { %>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="status_tinggal" value="<%= val %>" required
+                            <%= (pengajuan && pengajuan.status_tinggal === val) ? 'checked' : '' %> />
+                        <%= label %>
+                        </label>
+                    <% }) %>
+                    </div>
+                </div>
+
+                <!-- Kondisi Hunian -->
+                <div class="bg-slate-50/80 p-4 rounded-xl border border-slate-200/80 space-y-2.5">
+                    <p class="text-sm font-semibold text-slate-800">Kondisi Hunian <span class="text-rose-500">*</span></p>
+                    <% const opsiHunian = [
+                    ['layak', 'Layak'],
+                    ['cukup', 'Cukup'],
+                    ['perlu_perbaikan', 'Perlu perbaikan'],
+                    ['tidak_ingin_menjawab', 'Tidak ingin menjawab']
+                    ]; %>
+                    <div class="space-y-2 text-sm text-slate-700">
+                    <% opsiHunian.forEach(([val, label]) => { %>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="kondisi_hunian" value="<%= val %>" required
+                            <%= (pengajuan && pengajuan.kondisi_hunian === val) ? 'checked' : '' %> />
+                        <%= label %>
+                        </label>
+                    <% }) %>
+                    </div>
+                </div>
+
+                <!-- Kondisi Keluarga -->
+                <div class="bg-slate-50/80 p-4 rounded-xl border border-slate-200/80 space-y-2.5">
+                    <p class="text-sm font-semibold text-slate-800">Kondisi Keluarga <span class="text-rose-500">*</span></p>
+                    <% const opsiKeluarga = [
+                    ['tinggal_dengan_orang_tua', 'Tinggal dengan orang tua'],
+                    ['salah_satu_orang_tua', 'Salah satu orang tua'],
+                    ['wali_keluarga', 'Wali keluarga'],
+                    ['lainnya', 'Lainnya'],
+                    ['tidak_ingin_menjawab', 'Tidak ingin menjawab']
+                    ]; %>
+                    <div class="space-y-2 text-sm text-slate-700">
+                    <% opsiKeluarga.forEach(([val, label]) => { %>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="kondisi_keluarga" value="<%= val %>" required
+                            <%= (pengajuan && pengajuan.kondisi_keluarga === val) ? 'checked' : '' %> />
+                        <%= label %>
+                        </label>
+                    <% }) %>
+                    </div>
+                </div>
+                </div>
+
+                <!-- Kendala -->
+                <div>
+                <label for="kendala" class="block text-sm font-semibold text-slate-800 mb-1">
+                    Kendala <span class="text-xs font-normal text-slate-400">(Opsional)</span>
+                </label>
+                <textarea id="kendala" name="kendala" rows="3" placeholder="Ceritakan kendala jika ada..."
+                    class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition"><%= pengajuan && pengajuan.kendala ? pengajuan.kendala : '' %></textarea>
+                </div>
+
+                <!-- Upload foto (maksimal 1 foto per siswa) -->
+                <div class="bg-slate-50/80 p-4 rounded-xl border border-slate-200/80 space-y-3">
+                    <label for="foto" class="block text-sm font-semibold text-slate-800">
+                        Foto Pendukung <span class="text-xs font-normal text-slate-500">(Maks. 1 foto per siswa, maks. 2MB)</span>
+                    </label>
+
+                    <% if (pengajuan && pengajuan.foto) { %>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-4 bg-white p-3.5 rounded-xl border border-slate-200">
+                            <img
+                                src="/uploads/<%= pengajuan.foto %>"
+                                alt="Preview Foto Pendukung"
+                                onclick="bukaPreview('/uploads/<%= pengajuan.foto %>')"
+                                class="w-24 h-24 rounded-xl object-cover border border-slate-200 cursor-pointer hover:opacity-90 transition shrink-0"
+                            />
+                            <div class="space-y-1.5 text-xs">
+                                <p class="font-semibold text-slate-800">Foto sudah terkirim (kuota 1 foto terpenuhi)</p>
+                                <p class="text-slate-500">Setiap siswa hanya diberi kesempatan mengirim 1 foto pendukung.</p>
+                                <button
+                                    type="button"
+                                    onclick="bukaPreview('/uploads/<%= pengajuan.foto %>')"
+                                    class="inline-flex items-center px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white font-semibold cursor-pointer transition"
+                                >
+                                    Preview Foto
+                                </button>
+                            </div>
+                        </div>
+                    <% } else { %>
+                        <input
+                            type="file"
+                            id="foto"
+                            name="foto"
+                            accept=".jpg,.jpeg,.png,.webp"
+                            onchange="previewFileBaru(this)"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 py-1.5 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+                        />
+                        <div id="preview-baru-wrap" class="hidden pt-1">
+                            <p class="text-xs text-slate-500 mb-1.5">Preview foto yang dipilih:</p>
+                            <img
+                                id="preview-baru-img"
+                                src=""
+                                alt="Preview Foto Baru"
+                                onclick="bukaPreview(this.src)"
+                                class="w-28 h-28 rounded-xl object-cover border border-slate-200 cursor-pointer"
+                            />
+                        </div>
+                    <% } %>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex justify-end">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                        <%= pengajuan ? 'Perbarui Pengajuan' : 'Simpan Pengajuan' %>
+                    </button>
+                </div>
+            </form>
+            </section>
+        </main>
+        </div>
+    </div>
+
+    <!-- Modal Preview Foto -->
+    <div id="modal-preview" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4" onclick="tutupPreview()">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-4 space-y-3 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 class="text-sm font-bold text-slate-900">Preview Foto Pendukung</h3>
+                <button type="button" onclick="tutupPreview()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-600 font-bold cursor-pointer">&times;</button>
+            </div>
+            <div class="flex justify-center bg-slate-100 rounded-xl p-2 max-h-[70vh] overflow-auto">
+                <img id="modal-preview-img" src="" alt="Preview Besar" class="max-h-[65vh] w-auto rounded-lg object-contain" />
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function previewFileBaru(input) {
+            const wrap = document.getElementById('preview-baru-wrap');
+            const img = document.getElementById('preview-baru-img');
+            if (!input.files || !input.files[0]) {
+                if (wrap) wrap.classList.add('hidden');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                img.src = e.target.result;
+                wrap.classList.remove('hidden');
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        function bukaPreview(src) {
+            const modal = document.getElementById('modal-preview');
+            const img = document.getElementById('modal-preview-img');
+            img.src = src;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function tutupPreview() {
+            const modal = document.getElementById('modal-preview');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>
